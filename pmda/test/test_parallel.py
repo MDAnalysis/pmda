@@ -162,3 +162,29 @@ def test_reduce():
     res = ana._reduce(res, [1])
     # Should see res become a list with 2 elements.
     assert res == [[1], [1]]
+
+
+class PairAnalysis(parallel.ParallelAnalysisBase):
+    def __init__(self, universe, atomgroups):
+        super(PairAnalysis, self).__init__(universe, atomgroups)
+
+
+def test_atomgroups_must_belong_to_universe():
+    u = mda.Universe(PSF, DCD)
+    other = mda.Universe(PSF, DCD)
+    with pytest.raises(ValueError, match="different universe"):
+        PairAnalysis(u, (u.atoms, other.atoms))
+
+
+def test_atomgroups_from_same_universe():
+    u = mda.Universe(PSF, DCD)
+    ana = PairAnalysis(u, (u.atoms, u.atoms[:10]))
+    np.testing.assert_equal(ana._indices,
+                            [u.atoms.indices, u.atoms[:10].indices])
+
+
+def test_atomgroups_accepts_generator():
+    u = mda.Universe(PSF, DCD)
+    ana = PairAnalysis(u, (ag for ag in (u.atoms,)))
+    assert len(ana._indices) == 1
+    np.testing.assert_equal(ana._indices[0], u.atoms.indices)

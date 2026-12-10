@@ -197,7 +197,13 @@ class ParallelAnalysisBase(object):
             `atomgroups` must belong to this Universe)
 
         atomgroups : tuple of :class:`~MDAnalysis.core.groups.AtomGroup`
-            atomgroups that are iterated in parallel
+            atomgroups that are iterated in parallel; they must all belong
+            to `universe`
+
+        Raises
+        ------
+        ValueError
+            If any of the `atomgroups` does not belong to `universe`
 
         Attributes
         ----------
@@ -207,6 +213,14 @@ class ParallelAnalysisBase(object):
             :meth:`pmda.parallel.ParallelAnalysisBase._single_frame`.
 
         """
+        atomgroups = tuple(atomgroups)
+        mismatched = [ag for ag in atomgroups if ag.universe is not universe]
+        if mismatched:
+            raise ValueError(
+                "All atomgroups must belong to the same universe as the one "
+                "given to the analysis. The following atomgroups belong to a "
+                "different universe: {}".format(
+                    ", ".join(repr(ag) for ag in mismatched)))
         self._trajectory = universe.trajectory
         self._top = universe.filename
         self._traj = universe.trajectory.filename

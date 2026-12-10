@@ -31,6 +31,7 @@ Fixes
   * fixed InterRDF_s function (gave wrong results if density=True) (#120)
   * fixed Contact fails with uneven blocks. (#140)
   * raise ValueError when n_blocks > n_frames (Issue #137, PR #138)
+  * raise ValueError if atomgroups do not belong to the analysis universe (Issue #18)
 
 Changes
   * requires MDAnalysis >= 1.0.0 (#122)
